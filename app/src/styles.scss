@@ -1,0 +1,50 @@
+// Eco District HR theme
+$primary: #17804A;
+$dark: #16201A;
+$body-bg: #F4F6F3;
+$body-color: #16201A;
+$font-family-sans-serif: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$border-radius: .625rem;
+$border-radius-lg: 1rem;
+$enable-shadows: false;
+
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';
+
+:root {
+  --eco-ink: #16201A; --eco-muted: #56635A; --eco-line: #E1E6E2; --eco-accent: #17804A;
+  --shift-a-bg: #DCEBFF; --shift-a-fg: #1E4F8F;
+  --shift-b-bg: #FFE7CC; --shift-b-fg: #7A4200;
+  --shift-f-bg: #DDF3E4; --shift-f-fg: #14633A;
+  --shift-off-bg: #ECECEC; --shift-off-fg: #444;
+  --shift-leave-bg: #FBE0E0; --shift-leave-fg: #9B2C2C;
+}
+.btn { min-height: 44px; font-weight: 600; }
+.card { border: 0; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.text-muted-eco { color: var(--eco-muted) !important; }
+.chip { display: inline-flex; align-items: center; gap: .25rem; padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.shift-A { background: var(--shift-a-bg); color: var(--shift-a-fg); }
+.shift-B { background: var(--shift-b-bg); color: var(--shift-b-fg); }
+.shift-F { background: var(--shift-f-bg); color: var(--shift-f-fg); }
+.shift-OFF, .shift-PH, .shift-RPH { background: var(--shift-off-bg); color: var(--shift-off-fg); }
+.shift-AL, .shift-MC, .shift-EL, .shift-UPL { background: var(--shift-leave-bg); color: var(--shift-leave-fg); }
