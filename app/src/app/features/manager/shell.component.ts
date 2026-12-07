@@ -39,6 +39,7 @@ export class ManagerShell {
     const all = [
       { path: 'overview', label: 'Overview' },
       { path: 'roster', label: 'Roster' },
+      { path: 'attendance', label: 'Attendance' },
       { path: 'staff', label: 'Staff', owner: true },
       { path: 'outlets', label: 'Outlets', owner: true },
       { path: 'settings', label: 'Targets & incentives', owner: true },

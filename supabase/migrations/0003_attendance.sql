@@ -125,3 +125,10 @@ create policy selfies_read on storage.objects for select to authenticated using 
     or (my_role() = 'supervisor' and staff_group(((storage.foldername(name))[1])::uuid) = my_group())
   )
 );
+
+-- Live board: stream attendance changes (Supabase creates this publication).
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    alter publication supabase_realtime add table public.attendance;
+  end if;
+end $$;

@@ -12,8 +12,9 @@ Allow about 30 minutes. You only do this once.
 In **SQL Editor → New query**, paste and run each file in this order:
 1. `supabase/migrations/0001_core.sql`
 2. `supabase/migrations/0002_pin_lockout.sql`
-3. `supabase/seed.sql` (outlets, groups, Kangar incentive tiers)
-4. The private staff file you were given (`private-seed.sql`: your 6 staff and the December roster). It is **not** in this repository on purpose.
+3. `supabase/migrations/0003_attendance.sql` (clock-in, selfie storage)
+4. `supabase/seed.sql` (outlets, groups, Kangar incentive tiers)
+5. The private staff file you were given (`private-seed.sql`: your 6 staff and the December roster). It is **not** in this repository on purpose.
 
 ## 3. Your owner login
 1. **Authentication → Users → Add user → Create new user**: your email + a strong password, tick *Auto confirm*.
@@ -48,3 +49,6 @@ from auth.users where email = 'you@example.com';
 
 ## Later: StoreHub
 When the StoreHub sync is built (step 4), you will add the StoreHub tokens under **Edge Functions → Secrets**. Ask StoreHub Care for fresh tokens first; the ones shared in chat should be replaced.
+
+## Outlet GPS pins (for clock-in)
+In the app: **Outlets** → paste each outlet's Google Maps link (open the place in Google Maps on a computer and copy the long address-bar link) → **Save**. Until a pin is set, clock-in works anywhere and is marked "Outlet has no GPS pin".
