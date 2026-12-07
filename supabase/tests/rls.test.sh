@@ -49,6 +49,22 @@ got=$(run -t -A -c "set role anon; select pin_locked('60100000004')" | tail -1)
 check a3 "select reset_failed_pin()" ""
 check a1 "with u as (update staff set locked=false, failed_pin=0 where phone='60100000004' returning 1) select count(*) from u" 1
 check a4 "select my_role()" staff
+# ---- attendance / clock() ----
+run -q -c "update outlets set lat=6.4414, lng=100.1986 where code in ('ECO','HUB'); update roster_entries set published=true;" >/dev/null
+as3() { run -t -A -c "set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a3'; set app.now = '$1'; $2" 2>&1 | grep -v "^CONTEXT" | tail -1; }
+expect() { if [[ "$2" == *"$3"* ]]; then echo "ok   $1"; else echo "FAIL $1 => '$2' (want '$3')"; fail=1; fi; }
+expect "clock in 10:36 at HUB (split HUB/ECO), 6 min late" "$(as3 '2026-12-07 10:36+08' "select late_min from clock('in','HUB',6.4415,100.1986,20,'s/in.jpg')")" "6"
+expect "second clock-in refused" "$(as3 '2026-12-07 10:40+08' "select late_min from clock('in','HUB',6.4415,100.1986,20,null)")" "already clocked in"
+expect "clock in from far away refused" "$(as3 '2026-12-08 15:30+08' "select 1 from clock('in','HUB',5.2945,100.2593,20,null)")" "too far"
+expect "weak GPS refused" "$(as3 '2026-12-08 15:30+08' "select 1 from clock('in','HUB',6.4414,100.1986,400,null)")" "GPS"
+expect "clock out after midnight closes the 7 Dec row with OT 5.5" "$(as3 '2026-12-08 00:06+08' "select date || ' ' || ot_hours from clock('out','ECO',6.4414,100.1986,15,null)")" "2026-12-07 5.5"
+expect "staff cannot insert attendance directly" "$(as3 '2026-12-09 10:00+08' "insert into attendance(staff_id,date,outlet,clock_in) values (my_staff_id(),'2026-12-09','ECO',now()) returning 1")" "denied"
+expect "unrostered day is flagged" "$(as3 '2026-12-09 10:30+08' "select array_to_string(flags, ',') from clock('in','ECO',6.4414,100.1986,15,null)")" "unrostered"
+expect "staff sees only own attendance" "$(as3 '2026-12-09 12:00+08' "select count(*) from attendance where staff_id <> my_staff_id()")" "0"
+check a1 "select count(*) from attendance" 2
+check a5 "select count(*) from attendance" 0
+check a2 "select count(*) from attendance" 2
+expect "staff can upload a selfie only into own folder" "$(as3 '2026-12-09 12:00+08' "insert into storage.objects(bucket_id,name) values ('selfies', '10000000-0000-0000-0000-000000000004/x.jpg') returning 1")" "row-level security"
 # anon sees nothing
 got=$(run -t -A -c "set role anon; select count(*) from staff" 2>&1 | tail -1 || true)
 [[ "$got" == "0" || "$got" == *"permission denied"* ]] && echo "ok   [anon] staff hidden" || { echo "FAIL [anon] staff => $got"; fail=1; }
