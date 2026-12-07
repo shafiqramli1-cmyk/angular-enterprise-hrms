@@ -37,6 +37,18 @@ check a5 "select count(*) from roster_entries" 1
 check a1 "select count(*) from staff_private" 4
 check a1 "select count(*) from roster_entries" 4
 check a1 "with u as (update roster_entries set published=true where date='2026-12-08' returning 1) select count(*) from u" 1
+# PIN lockout: 5 wrong PINs locks the account and removes data access
+for i in 1 2 3 4; do run -t -A -c "set role anon; select register_failed_pin('60100000004')" >/dev/null; done
+check a4 "select my_role()" staff
+got=$(run -t -A -c "set role anon; select register_failed_pin('60100000004')" | tail -1)
+[[ "$got" == "0" ]] && echo "ok   [anon] 5th wrong PIN leaves 0 tries" || { echo "FAIL [anon] remaining => $got"; fail=1; }
+check a4 "select coalesce(my_role(), 'none')" none
+check a4 "select count(*) from roster_entries" 0
+got=$(run -t -A -c "set role anon; select pin_locked('60100000004')" | tail -1)
+[[ "$got" == "t" ]] && echo "ok   [anon] pin_locked true" || { echo "FAIL [anon] pin_locked => $got"; fail=1; }
+check a3 "select reset_failed_pin()" ""
+check a1 "with u as (update staff set locked=false, failed_pin=0 where phone='60100000004' returning 1) select count(*) from u" 1
+check a4 "select my_role()" staff
 # anon sees nothing
 got=$(run -t -A -c "set role anon; select count(*) from staff" 2>&1 | tail -1 || true)
 [[ "$got" == "0" || "$got" == *"permission denied"* ]] && echo "ok   [anon] staff hidden" || { echo "FAIL [anon] staff => $got"; fail=1; }
